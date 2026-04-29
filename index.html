@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Becky's Salon – Stock System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pink: #f472b6;
+      --rose: #fb7185;
+      --purple: #a855f7;
+      --gold: #fbbf24;
+      --dark: #0f0a1e;
+      --card: #1e1035;
+      --glass: rgba(255, 255, 255, 0.07);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--dark);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* PARTICLES */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: float linear infinite;
+      opacity: 0.5;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) scale(0);
+      }
+
+      100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* SPLASH */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(135deg, #0f0a1e, #2d1b69, #0f0a1e);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      background: linear-gradient(90deg, var(--pink), var(--gold), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: pulse 1.5s ease-in-out infinite alternate;
+    }
+
+    .splash-sub {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      margin-top: 8px;
+      animation: fadeIn 1s ease 0.5s both;
+    }
+
+    .splash-bar {
+      width: 200px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      margin-top: 30px;
+      overflow: hidden;
+    }
+
+    .splash-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      border-radius: 99px;
+      animation: fill 2s ease forwards;
+    }
+
+    @keyframes fill {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    @keyframes pulse {
+      from {
+        opacity: 0.7;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* LAYOUT */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* HEADER */
+    .site-header {
+      text-align: center;
+      padding: 40px 20px 20px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .site-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .site-header p {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+
+    .header-divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      margin: 14px auto 0;
+      border-radius: 99px;
+    }
+
+    /* NAV */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 30px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 99px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 1px;
+    }
+
+    .nav-btn.view {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+    }
+
+    .nav-btn.add {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+
+    .nav-btn.use {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #000;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* VIEWS */
+    .view {
+      display: none;
+      animation: slideUp 0.4s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* CATEGORY GRID */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .cat-card {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--pink);
+      box-shadow: 0 12px 40px rgba(244, 114, 182, 0.2);
+    }
+
+    .cat-card:hover::before {
+      opacity: 1;
+    }
+
+    .cat-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .cat-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .cat-count {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 4px;
+    }
+
+    .cat-arrow {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pink);
+      font-size: 1.2rem;
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    .cat-card:hover .cat-arrow {
+      opacity: 1;
+      right: 14px;
+    }
+
+    /* PRODUCT LIST */
+    .back-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .prod-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .prod-item {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+
+    .prod-item:hover {
+      border-color: rgba(168, 85, 247, 0.4);
+      transform: translateX(4px);
+    }
+
+    .prod-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .prod-name {
+      flex: 1;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .prod-stock {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .prod-stock.ok {
+      color: #34d399;
+    }
+
+    .prod-stock.low {
+      color: #f87171;
+      animation: blink 1s ease infinite alternate;
+    }
+
+    @keyframes blink {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0.5;
+      }
+    }
+
+    .low-badge {
+      background: #7f1d1d;
+      color: #fca5a5;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    .stock-bar-wrap {
+      width: 80px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .stock-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* ACTION PANEL */
+    .action-panel {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .action-panel h3 {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type=number] {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--pink);
+    }
+
+    select option {
+      background: #1e1035;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.3s;
+      letter-spacing: 1px;
+    }
+
+    .submit-btn.add-btn {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+
+    .submit-btn.use-btn {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #000;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.error {
+      background: linear-gradient(135deg, #dc2626, #f87171);
+    }
+
+    /* DECORATIVE */
+    .deco-circle {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deco1 {
+      width: 400px;
+      height: 400px;
+      background: rgba(168, 85, 247, 0.15);
+      top: -100px;
+      right: -100px;
+    }
+
+    .deco2 {
+      width: 300px;
+      height: 300px;
+      background: rgba(244, 114, 182, 0.12);
+      bottom: -50px;
+      left: -80px;
+    }
+
+    /* HERO BANNER */
+    .hero {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(244, 114, 182, 0.15));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-emoji {
+      font-size: 4rem;
+      animation: float-emoji 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes float-emoji {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(-12px);
+      }
+    }
+
+    .hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero p {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 6px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 12px 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="deco-circle deco1"></div>
+  <div class="deco-circle deco2"></div>
+  <canvas id="particles"></canvas>
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div style="font-size:4rem;animation:float-emoji 2s ease-in-out infinite alternate;">💅</div>
+    <div class="splash-logo">BECKY'S SALON</div>
+    <div class="splash-sub">STOCK MANAGEMENT SYSTEM</div>
+    <div class="splash-bar">
+      <div class="splash-fill"></div>
+    </div>
+  </div>
+
+  <div id="app">
+    <header class="site-header">
+      <h1>✨ Becky's Salon</h1>
+      <p>STOCK MANAGEMENT SYSTEM</p>
+      <div class="header-divider"></div>
+    </header>
+
+    <!-- NAV -->
+    <div class="nav-tabs">
+      <button class="nav-btn view" onclick="showView('view')">🔍 View Products</button>
+      <button class="nav-btn add" onclick="showView('add')">➕ Add Stock</button>
+      <button class="nav-btn use" onclick="showView('use')">📦 Use Product</button>
+    </div>
+
+    <!-- VIEW -->
+    <div id="view-section" class="view active">
+      <div id="cat-grid-view">
+        <div class="hero">
+          <div class="hero-emoji">💆‍♀️</div>
+          <h2>Welcome to the Salon Inventory</h2>
+          <p>Select a category below to view product stocks</p>
+          <div class="hero-stats">
+            <div class="stat">
+              <div class="stat-num" id="stat-total">0</div>
+              <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num" id="stat-low">0</div>
+              <div class="stat-label">Low Stock</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num" id="stat-cats">6</div>
+              <div class="stat-label">Categories</div>
+            </div>
+          </div>
+        </div>
+        <div class="cat-grid" id="view-cat-grid"></div>
+      </div>
+      <div id="prod-list-view" style="display:none;">
+        <button class="back-btn"
+          onclick="document.getElementById('cat-grid-view').style.display='';document.getElementById('prod-list-view').style.display='none';">←
+          Back</button>
+        <div class="section-title" id="prod-list-title"></div>
+        <div class="prod-list" id="prod-list-body"></div>
+      </div>
+    </div>
+
+    <!-- ADD -->
+    <div id="add-section" class="view">
+      <div class="hero">
+        <div class="hero-emoji">🛒</div>
+        <h2>Add Stock</h2>
+        <p>Restock your salon products</p>
+      </div>
+      <div class="action-panel">
+        <h3>Select product and enter quantity to add</h3>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Category</div>
+            <select id="add-cat" onchange="fillProdSelect('add-cat','add-prod')"></select>
+          </div>
+          <div>
+            <div class="form-label">Product</div>
+            <select id="add-prod"></select>
+          </div>
+          <div>
+            <div class="form-label">Quantity to Add</div>
+            <input type="number" id="add-qty" min="1" value="1" placeholder="Enter quantity" />
+          </div>
+          <button class="submit-btn add-btn" onclick="doAdd()">✔ Add Stock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- USE -->
+    <div id="use-section" class="view">
+      <div class="hero">
+        <div class="hero-emoji">🧴</div>
+        <h2>Use Product</h2>
+        <p>Deduct used products from stock</p>
+      </div>
+      <div class="action-panel">
+        <h3>Select product and enter quantity used</h3>
+        <div class="form-row">
+          <div>
+            <div class="form-label">Category</div>
+            <select id="use-cat" onchange="fillProdSelect('use-cat','use-prod')"></select>
+          </div>
+          <div>
+            <div class="form-label">Product</div>
+            <select id="use-prod"></select>
+          </div>
+          <div>
+            <div class="form-label">Quantity Used</div>
+            <input type="number" id="use-qty" min="1" value="1" placeholder="Enter quantity" />
+          </div>
+          <button class="submit-btn use-btn" onclick="doUse()">📤 Deduct Stock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">✔ Done!</div>
+
+  <script>
+    const categories = [
+      {
+        name: "Manicure & Pedicure", icon: "💅", products: [
+          { name: "Caronia (Nail Polish & Cuticle Remover)", qty: 10 },
+          { name: "OPI (Nail Lacquer)", qty: 10 },
+          { name: "Orly (Base Coat & Top Coat)", qty: 10 },
+          { name: "Bobbie Cosmetics (Nail Polish)", qty: 10 },
+          { name: "Cuccio Naturale Body Butter/Scrub", qty: 10 },
+          { name: "Gelfavor/Rosalind (Gel Polish)", qty: 10 },
+          { name: "Staleks/Solingen (Nipper & Pusher)", qty: 10 },
+          { name: "Alcohol (Bench/Green Cross)", qty: 10 },
+        ]
+      },
+      {
+        name: "Body Spa Products", icon: "🛁", products: [
+          { name: "Abonne Milk Salt Scrub", qty: 10 },
+          { name: "Lulur Whitening Body Scrub", qty: 10 },
+          { name: "Body Recipes Lotion/Scrub", qty: 10 },
+          { name: "Sunflower Beauty Oil", qty: 10 },
+          { name: "Essential Oils (Eucalyptus/Lavender)", qty: 10 },
+          { name: "White Flower/Efficascent Oil", qty: 10 },
+        ]
+      },
+      {
+        name: "Foot Spa Products", icon: "🦶", products: [
+          { name: "Caronia Foot Blush", qty: 10 },
+          { name: "Cuccio Sea Salt Scrub", qty: 10 },
+          { name: "Gena Pedi Soak", qty: 10 },
+          { name: "Foot Appeal Peel Mask", qty: 10 },
+          { name: "Benson Foot File", qty: 10 },
+          { name: "Callus Remover Liquid", qty: 10 },
+        ]
+      },
+      {
+        name: "Rebonding", icon: "💇‍♀️", products: [
+          { name: "Loreal X-Tenso Moisturist", qty: 10 },
+          { name: "Matrix Opti Straight", qty: 10 },
+          { name: "Schwarzkopf Glatt", qty: 10 },
+          { name: "Ahglow Rebonding Set", qty: 10 },
+          { name: "Bremod Straightening Cream", qty: 10 },
+          { name: "Vantuz Flat Iron", qty: 10 },
+        ]
+      },
+      {
+        name: "Hair Brazilian & Botox", icon: "✨", products: [
+          { name: "Brazilian Blowout", qty: 10 },
+          { name: "Bremod Brazilian Keratin", qty: 10 },
+          { name: "Mondaze Brazilian Blowout", qty: 10 },
+          { name: "Luxe Organix Keratin", qty: 10 },
+          { name: "Kativa Keratin Kit", qty: 10 },
+          { name: "Prismax Hair Botox", qty: 10 },
+          { name: "Majestic Hair Botox", qty: 10 },
+          { name: "Inoar Botox", qty: 10 },
+          { name: "Nutree Amazonliss", qty: 10 },
+        ]
+      },
+      {
+        name: "Haircut", icon: "✂️", products: [
+          { name: "Hair Mist", qty: 10 },
+          { name: "Tissue", qty: 10 },
+          { name: "Powder", qty: 10 },
+          { name: "Wax", qty: 10 },
+          { name: "Hair Spray", qty: 10 },
+        ]
+      },
+    ];
+
+    // PARTICLES
+    (function () {
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+      const colors = ['#f472b6', '#a855f7', '#fbbf24', '#fb7185', '#818cf8'];
+      const pts = Array.from({ length: 40 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1, vy: -(Math.random() * 0.5 + 0.2),
+        color: colors[Math.floor(Math.random() * colors.length)], opacity: Math.random() * 0.5 + 0.2
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pts.forEach(p => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color; ctx.globalAlpha = p.opacity; ctx.fill();
+          p.y += p.vy; if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        });
+        ctx.globalAlpha = 1; requestAnimationFrame(draw);
+      } draw();
+    })();
+
+    // SPLASH
+    setTimeout(() => document.getElementById('splash').classList.add('hide'), 2200);
+
+    function showView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById(v + '-section').classList.add('active');
+    }
+
+    function updateStats() {
+      let total = 0, low = 0;
+      categories.forEach(c => c.products.forEach(p => { total++; if (p.qty <= 5) low++; }));
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-low').textContent = low;
+    }
+
+    function renderCatGrid() {
+      const g = document.getElementById('view-cat-grid').querySelector('.cat-grid');
+      if (!g) return;
+      g.innerHTML = '';
+      categories.forEach((cat, ci) => {
+        const card = document.createElement('div');
+        card.className = 'cat-card';
+        card.innerHTML = `<span class="cat-icon">${cat.icon}</span>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count">${cat.products.length} products</div>
+      <div class="cat-arrow">→</div>`;
+        card.onclick = () => openCatView(ci);
+        g.appendChild(card);
+      });
+    }
+
+    function openCatView(ci) {
+      const cat = categories[ci];
+      document.getElementById('cat-grid-view').style.display = 'none';
+      document.getElementById('prod-list-view').style.display = 'block';
+      document.getElementById('prod-list-title').textContent = cat.icon + ' ' + cat.name;
+      const body = document.getElementById('prod-list-body');
+      body.innerHTML = '';
+      cat.products.forEach((p, i) => {
+        const pct = Math.min(100, Math.round(p.qty / 20 * 100));
+        const barColor = p.qty <= 5 ? '#f87171' : p.qty <= 10 ? '#fbbf24' : '#34d399';
+        const div = document.createElement('div');
+        div.className = 'prod-item';
+        div.innerHTML = `<div class="prod-num">${i + 1}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="stock-bar-wrap"><div class="stock-bar" style="width:${pct}%;background:${barColor};"></div></div>
+      <span class="prod-stock ${p.qty <= 5 ? 'low' : 'ok'}">${p.qty}</span>
+      ${p.qty <= 5 ? '<span class="low-badge">⚠ LOW</span>' : ''}`;
+        body.appendChild(div);
+      });
+    }
+
+    function fillCatSelects() {
+      ['add-cat', 'use-cat'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = categories.map((c, i) => `<option value="${i}">${c.icon} ${c.name}</option>`).join('');
+        fillProdSelect(id, id === 'add-cat' ? 'add-prod' : 'use-prod');
+      });
+    }
+
+    function fillProdSelect(catId, prodId) {
+      const ci = document.getElementById(catId).value;
+      const sel = document.getElementById(prodId);
+      sel.innerHTML = categories[ci].products.map((p, i) => `<option value="${i}">${p.name} (Stock: ${p.qty})</option>`).join('');
+    }
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = isError ? 'error' : '';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function doAdd() {
+      const ci = +document.getElementById('add-cat').value;
+      const pi = +document.getElementById('add-prod').value;
+      const qty = +document.getElementById('add-qty').value;
+      if (!qty || qty < 1) { showToast('Enter a valid quantity!', true); return; }
+      categories[ci].products[pi].qty += qty;
+      fillCatSelects(); updateStats();
+      showToast(`✔ Added ${qty} to "${categories[ci].products[pi].name}"!`);
+    }
+
+    function doUse() {
+      const ci = +document.getElementById('use-cat').value;
+      const pi = +document.getElementById('use-prod').value;
+      const qty = +document.getElementById('use-qty').value;
+      const prod = categories[ci].products[pi];
+      if (!qty || qty < 1) { showToast('Enter a valid quantity!', true); return; }
+      if (qty > prod.qty) { showToast('⚠ Not enough stock!', true); return; }
+      prod.qty -= qty;
+      fillCatSelects(); updateStats();
+      showToast(`📤 Used ${qty} of "${prod.name}". Remaining: ${prod.qty}`);
+    }
+
+    // INIT
+    renderCatGrid();
+    fillCatSelects();
+    updateStats();
+  </script>
+</body>
+
+</html>
